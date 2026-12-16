@@ -643,25 +643,52 @@
 						<span>TROCAR COR</span>
 						<button type="button" id="colorShiftClose" aria-label="Fechar">×</button>
 					</header>
-					<div class="color-shift-pickers">
-						<label>De
-							<input type="color" id="shiftSourceColor" value="#2563eb">
+
+					<div class="cs-section">
+						<div class="cs-colors">
+							<div class="cs-color">
+								<span class="cs-label">De</span>
+								<div class="cs-swatch-row">
+									<input type="color" id="shiftSourceColor" class="cs-swatch" value="#2563eb" title="Clique, depois clique na imagem para pegar a cor (Conta-gotas)">
+									<button type="button" class="cs-mini" id="shiftSourceEdit" title="Digitar ou escolher a cor manualmente" aria-label="Editar cor De"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></button>
+								</div>
+							</div>
+							<span class="cs-arrow" aria-hidden="true">→</span>
+							<div class="cs-color">
+								<span class="cs-label">Para</span>
+								<div class="cs-swatch-row">
+									<input type="color" id="shiftTargetColor" class="cs-swatch" value="#dc2626" title="Clique para escolher a cor">
+									<button type="button" class="cs-mini" id="shiftTargetEdit" title="Digitar ou escolher a cor manualmente" aria-label="Editar cor Para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></button>
+								</div>
+							</div>
+						</div>
+						<p class="cs-hint" id="shiftPickHint" hidden>Clique na imagem para pegar a cor.<br>Esc ou botão direito cancela.</p>
+
+						<div class="cs-field">
+							<div class="cs-field-head">
+								<span>Tolerância <button type="button" class="cs-tip" aria-label="Ajuda sobre Tolerância">?</button><span class="cs-bubble" role="tooltip">Quão parecida a cor precisa ser para ser trocada. Valor baixo = só a cor escolhida. Valor alto = cores vizinhas também.</span></span>
+								<output id="shiftToleranceOut">35°</output>
+							</div>
+							<input type="range" id="shiftTolerance" min="1" max="180" value="35">
+						</div>
+						<label class="color-shift-toggle">
+							<input type="checkbox" id="shiftAllLayers"> Todas as camadas
 						</label>
-						<label>Para
-							<input type="color" id="shiftTargetColor" value="#dc2626">
-						</label>
+						<button type="button" class="cs-btn primary" id="applyColorShiftBtn">Aplicar</button>
 					</div>
-					<label class="color-shift-slider">Tolerância
-						<output id="shiftToleranceOut">35°</output>
-						<input type="range" id="shiftTolerance" min="1" max="180" value="35">
-					</label>
-					<label class="color-shift-toggle">
-						<input type="checkbox" id="shiftAllLayers"> Todas as camadas
-					</label>
-					<div class="color-shift-actions">
-						<button type="button" class="quiet" id="shiftPickSourceBtn">Pegar da tela</button>
-						<button type="button" class="export" id="applyColorShiftBtn">Aplicar</button>
+
+					<div class="cs-section">
+						<span class="cs-title">PIXEL NÍTIDO</span>
+						<div class="cs-field">
+							<div class="cs-field-head">
+								<span>Cores máximas <button type="button" class="cs-tip" aria-label="Ajuda sobre Cores máximas">?</button><span class="cs-bubble" role="tooltip">Quantas cores a imagem terá no fim. Menos cores = visual mais limpo, mas perde sombras e brilhos.</span></span>
+								<output id="crispColorsOut">24</output>
+							</div>
+							<input type="range" id="crispColors" min="2" max="64" value="24">
+						</div>
+						<button type="button" class="cs-btn" id="crispPixelBtn" title="Remover bordas suaves e deixar pixels nítidos">Pixel nítido</button>
 					</div>
+					<p class="cs-status" id="csStatus" role="status" hidden></p>
 				</section>
 			</section>			
 			<div class="tip-card"><span>✦</span>
@@ -821,7 +848,17 @@
 			</div>
 		</form>
 	</dialog>
-	<script src="app.js"></script>
+	<script src="js/01-state.js"></script>
+	<script src="js/02-drawing.js"></script>
+	<script src="js/03-colors.js"></script>
+	<script src="js/04-editing.js"></script>
+	<script src="js/05-files.js"></script>
+	<script src="js/06-playback-keys.js"></script>
+	<script src="js/07-import.js"></script>
+	<script src="js/08-skeleton.js"></script>
+	<script src="js/09-interface.js"></script>
+	<script src="js/10-start.js"></script>
+	<script src="js/11-extras.js"></script>
 </body>
 
 </html>
