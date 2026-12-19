@@ -247,7 +247,7 @@ $('#zoomIn').onclick=()=>setZoom(zoom+1);$('#zoomOut').onclick=()=>setZoom(zoom-
   }
 
   // Muda as imagens no lugar. Todas usam a mesma paleta. Devolve true se algo mudou.
-  function crispImages(images, maxColors, alphaThreshold = 40) {
+  function crispImages(images, maxColors, alphaThreshold = 200) { // Alpha altera o quão transparente precisa ser o pixel para se tornar solido.
     const counts = new Map();
     for (const image of images) {
       const d = image.data, w = image.width;

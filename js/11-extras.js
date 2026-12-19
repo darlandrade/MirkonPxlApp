@@ -184,15 +184,16 @@
     return out;
   }
 
-  let draftWritten = false, draftWarned = false;
-  function removeDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} draftWritten = false; }
+  let draftWritten = false, draftWarned = false, lastDraftRaw = null;
+  function removeDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} draftWritten = false; lastDraftRaw = null; }
   function autoSaveDraft() {
     if (!autoSaveToggle.checked || drawing || panning || moveBaseImage || skel.drag) return;
-    const project = makeProjectData();
-    if (JSON.stringify(project) === lastSavedProjectSnapshot) { if (draftWritten) removeDraft(); return; }
+    const project = makeProjectData(), raw = JSON.stringify(project);
+    if (raw === lastSavedProjectSnapshot) { if (draftWritten) removeDraft(); return; }
+    if (raw === lastDraftRaw && draftWritten) return; // nada mudou desde o último rascunho
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: $('#docName').textContent, localId: currentLocalProjectId, project }));
-      draftWritten = true;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: $('#docName').textContent, localId: currentLocalProjectId, project: compactProject(project) }));
+      draftWritten = true; lastDraftRaw = raw;
     } catch {
       if (!draftWarned) { draftWarned = true; alert('Não foi possível salvar automaticamente: o armazenamento local está cheio.'); }
     }
@@ -243,3 +244,25 @@
       }
     }, 100);
   }
+
+// ===== Lembrar configurações (grade, máscara do Tile mode, camadas inativas) =====
+(function rememberSettings() {
+  const KEY = 'mirkonpixl.settings.v1', ids = ['gridWidth', 'gridHeight', 'gridColor', 'tileMaskOpacity', 'opacity'];
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+  const save = () => {
+    const out = {};
+    ids.forEach(id => { out[id] = $('#' + id).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch {}
+  };
+  ids.forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    const v = saved[id];
+    if (typeof v === 'string' && v !== '') {
+      el.value = v; // o navegador ajusta valores fora do limite
+      el.dispatchEvent(new Event('input', { bubbles: true })); // aplica (redesenha a grade, atualiza o rótulo...)
+    }
+    el.addEventListener('input', save);
+  });
+})();

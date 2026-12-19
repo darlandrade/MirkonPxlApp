@@ -60,6 +60,33 @@
     return;
   }
 
+  // ---- Atalhos extras ----
+  {
+    const tag = document.activeElement.tagName;
+    const free = tag !== 'SELECT' && !document.activeElement.isContentEditable && !document.querySelector('dialog[open]');
+    if (free && command && !e.shiftKey && !e.altKey && key === 'a') { // Ctrl+A: seleciona tudo
+      e.preventDefault();
+      const w = canvas.width, h = canvas.height;
+      selection = { rect: [0, 0, w - 1, h - 1], points: Array.from({ length: w * h }, (_, i) => i) };
+      drawSelection();
+      return;
+    }
+    if (free && !command && !e.altKey) {
+      if (!e.shiftKey && key === 'n') { e.preventDefault(); $('#addFrame').click(); return; } // novo quadro
+      if (!e.shiftKey && (e.key === '[' || e.key === ']')) { // tamanho do pincel
+        e.preventDefault();
+        const s = $('#brushSize');
+        s.value = Math.max(+s.min, Math.min(+s.max, +s.value + (e.key === ']' ? 1 : -1)));
+        s.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      if (e.shiftKey && key === 'd') { e.preventDefault(); $('#duplicateFrame').click(); return; } // duplicar quadro
+      if (e.shiftKey && key === 'g') { e.preventDefault(); $('#gridBtn').click(); return; } // grade
+      if (e.shiftKey && key === 'h') { e.preventDefault(); document.querySelector('[data-transform="flipH"]')?.click(); return; }
+      if (e.shiftKey && key === 'v') { e.preventDefault(); document.querySelector('[data-transform="flipV"]')?.click(); return; }
+    }
+  }
+
   const map = {
     p: 'pencil',
     e: 'eraser',

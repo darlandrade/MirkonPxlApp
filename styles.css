@@ -577,3 +577,30 @@
 .cs-btn.primary:hover{background:var(--green2);color:#1b2415}
 .cs-status{margin:10px 0 0;padding:7px 9px;border-radius:5px;background:#2e1a1a;border:1px solid #8a2f2f;color:#ff9a9a;font-size:10px;line-height:1.4}
 .cs-status.ok{background:#242a22;border-color:#46523d;color:#c4dea9}
+
+/* ===== Redimensionar ao importar ===== */
+.import-resize-fields{display:flex;align-items:end;gap:10px}
+.import-resize-fields label{display:grid;gap:5px;flex:1;color:var(--muted);font-size:10px}
+.import-resize-fields input{width:100%;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#111316;color:var(--text);font:12px 'DM Mono',monospace}
+.import-resize-fields>span{padding-bottom:7px;color:var(--muted)}
+.import-resize-presets{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:5px}
+.import-resize-presets button{height:28px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:#22242a;color:#aeb2bc;font:10px 'DM Mono',monospace}
+.import-resize-presets button:hover{border-color:var(--green);color:var(--green)}
+.import-resize-note{margin:0;min-height:14px;font-size:10px;color:var(--muted)}
+
+/* ===== Exportar sprite sheet ===== */
+.export-sheet-fieldset{display:grid;gap:9px;margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:7px}
+.export-sheet-fieldset legend{padding:0 5px;color:var(--muted);font:500 9px 'DM Mono',monospace;letter-spacing:1px}
+.export-sheet-fieldset>label{display:flex;align-items:center;gap:7px;font-size:12px}
+.export-sheet-fieldset input[type=radio]{accent-color:var(--green)}
+.export-sheet-range{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+.export-sheet-range label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+.export-sheet-range input{width:100%;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#111316;color:var(--text);font:12px 'DM Mono',monospace}
+.export-sheet-range input:disabled{opacity:.45}
+.export-sheet-info{margin:12px 0 0;min-height:16px;font-size:11px;color:var(--muted)}
+#exportSheetConfirm:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== Paleta com rolagem própria (máx. 5 linhas) ===== */
+.palette{flex:none;max-height:111px;overflow-y:auto;overflow-x:hidden;padding:3px 6px 8px 3px;margin:-3px 0 0 -3px;scrollbar-width:thin;scrollbar-color:#454851 transparent}
+.palette::-webkit-scrollbar{width:6px}.palette::-webkit-scrollbar-thumb{background:#454851;border-radius:3px}.palette::-webkit-scrollbar-track{background:transparent}
+.shortcuts-dialog{max-height:calc(100vh - 32px);overflow-y:auto}

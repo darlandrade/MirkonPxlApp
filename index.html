@@ -774,6 +774,22 @@
 				<label>
 					<input type="radio" name="imageFrameMode" value="new"> Novo frame</label>
 			</fieldset>
+			<fieldset id="imageResizeOptions">
+				<legend>Redimensionar (vizinho mais próximo)</legend>
+				<div class="import-resize-fields">
+					<label>Largura <input type="number" id="importResizeW" min="1" max="4096" step="1"></label>
+					<span>×</span>
+					<label>Altura <input type="number" id="importResizeH" min="1" max="4096" step="1"></label>
+				</div>
+				<div class="import-resize-presets">
+					<button type="button" data-side="0" title="Tamanho original">Original</button>
+					<button type="button" data-side="512">512</button>
+					<button type="button" data-side="256">256</button>
+					<button type="button" data-side="128">128</button>
+					<button type="button" data-side="64">64</button>
+				</div>
+				<p class="import-resize-note" id="importResizeNote"></p>
+			</fieldset>
 			<fieldset id="imageSizeOptions" hidden>
 				<legend>Imagem maior que o canvas</legend>
 				<label>
@@ -837,6 +853,26 @@
 			<div id="shortcutsList" class="shortcuts-grid"></div>
 		</form>
 	</dialog>
+	<dialog id="exportSheetDialog" class="sheet-dialog drop-choice-dialog">
+		<form method="dialog">
+			<h2>Exportar sprite sheet</h2>
+			<fieldset class="export-sheet-fieldset">
+				<legend>Frames</legend>
+				<label><input type="radio" name="exportSheetRange" value="all" checked> Exportar todos os frames</label>
+				<label><input type="radio" name="exportSheetRange" value="range"> Exportar de / até</label>
+				<div class="export-sheet-range">
+					<label>De <input type="number" id="exportSheetFrom" min="1" step="1" value="1"></label>
+					<label>Até <input type="number" id="exportSheetTo" min="1" step="1" value="1"></label>
+					<label>Colunas <input type="number" id="exportSheetCols" min="1" step="1" value="1"></label>
+				</div>
+			</fieldset>
+			<p id="exportSheetInfo" class="export-sheet-info"></p>
+			<div class="sheet-dialog-actions">
+				<button type="button" id="exportSheetCancel" class="quiet">Cancelar</button>
+				<button type="button" id="exportSheetConfirm" class="export">Exportar</button>
+			</div>
+		</form>
+	</dialog>
 	<dialog id="dropChoiceDialog" class="sheet-dialog drop-choice-dialog">
 		<form>
 			<h2>O que é este arquivo?</h2>
@@ -848,6 +884,7 @@
 			</div>
 		</form>
 	</dialog>
+	<script src="js/00-fflate.js"></script>
 	<script src="js/01-state.js"></script>
 	<script src="js/02-drawing.js"></script>
 	<script src="js/03-colors.js"></script>

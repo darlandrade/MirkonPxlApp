@@ -1,24 +1,26 @@
-# Update.: 0.6.24
+# Update.: 0.6.31
 
 ## ======================
 
 ### Para fazer
 
 * 0.6. Aprimorar esqueleto guia
-* 0.6. Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
-* 0.6. Ao abrir nova imagem / sprite sheet, adicionar uma box perguntando se quer adicionar em nova camada ou na atual. Hoje estamos adicionando todos na mesma camada dos frames.
-* 0.6. - Touch and phone support, with pinch to zoom.
+* 0.6. Ao abrir nova imagem / sprite sheet, adicionar uma box perguntando se quer adicionar em nova camada ou na atual (é o padrão). Hoje estamos adicionando todos na mesma camada dos frames.
 * 0.6. - A different time for each frame in animations.
-* 0.6 Adicionar barra de rolagem na paleta
 
 ### Ideias
 * 0.7.0 - Touch and phone: one finger draws, two fingers move and zoom. The buttons also move around to fit a small screen.
 
-### Possible Bugs
-* Quando animação está rolando, se eu clicar em um frame, a imagem daquele frame aparece na animação, ele não pode aparecer.
+### Bugs
 
 
 ### Feito
+* 0.6.31 - Atualizado lista de atalhos que existem mas não estavam listados e criados novos atalhos.
+* 0.6.30 - Quando animação está rolando, se eu clicar em um frame, a imagem daquele frame aparece na animação, ele não pode aparecer.
+* 0.6.29 - Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
+* 0.6.28 - Adicionar barra de rolagem na paleta
+* 0.6.27 - Ao exportar SpriteSheet, abrir uma janela com duas opções. 1. Exportar todos os frames. 2. Exportar De: Até:
+* 0.6.26 - Criar um redimensionador de imagem com nearest-neighbor para diminuir imagens com a menor perda de qualidade possivel.
 * 0.6.25 - Redesenhado o menu para trocar cores.
 * 0.6.24 - Adicionar opção para selecionar frames que serão animados, animações com muitos frames é bom poder selecionar alguns ao invés de rodar todos.
 * 0.6.23 - Mais uma opção para Redo Ctrl+Shift+Z
@@ -81,10 +83,6 @@
 * 0.1.2 - Alterar as cores para trocarem entre si, estão empurrando as outras.
 * 0.1.1 - Colocar as 10 primeiras cores da paleta para serem selecionadas com os números 0 à 9 e arrumar um jeito de permitir reordenar as cores arrastando elas.
 
-
-### BUG FIXES
-
-
 ## ======================
 
 ### Para pensar
@@ -97,34 +95,8 @@ Clear (Limpar camada): Clears only activeLayer on activeFrame (pushing pushUndo(
 
 Crop (Cortar transparência / Trim): Finds the bounding box of non-transparent pixels across frames/layers and resizes the canvas to fit just the artwork, which saves a lot of manual math when sprites end up off-center.
 
-Per-Frame Duration / Delay
-
-Right now, playback and GIF export both read from a single global #fps slider (1–60 FPS), and gifBytes() converts currentFps() into a single delay value for every frame (Math.max(1, Math.round(100 / fps))).
-
-Why per-frame duration matters in sprite animation:
-
-Pauses and impacts: A walk cycle or attack animation often looks much better if an idle/anticipation frame holds for 200–400 ms while fast motion frames last 60–100 ms.
-
-
 Project format compatibility (version: 2): Whenever you add new fields to .dukonpixl or localStorage projects (like per-frame duration or shared layer settings), keep sensible defaults when loading older saves so existing files never break.
 
-Unsaved changes guard: Before opening another local/file project or importing a sprite sheet/image in replace mode, a quick check or undo safety net prevents accidental work loss.
-
 Pointer \& modal edge cases: Make sure any modal or popover you add closes cleanly on Escape and backdrop click, and doesn't leave spaceDown, panning, or strokeErase stuck if focus shifts mid-drag.
-
-# =================
-Why a "Guide-Only" Skeleton Works So Well
-Zero pixel degradation: Because it doesn't rotate or stretch ImageData, we don't get jaggies, blur, or anti-aliasing artifacts on small sprites.
-
-Fits the existing canvas layer stack: You can draw it on a dedicated overlay/guide layer or canvas (similar to how gridOverlay and onion skin sit over/under the active layer) without polluting exported PNGs, sprite sheets.
-
-Great with Onion Skin: Positioning a joint/bone guide on Frame 2 while seeing Frame 1's onion skin gives you a clear target silhouette to draw around by hand.
-
-Practical Ways to Build It Simply
-Simple joint nodes + bones: Store a lightweight list of joints { id, x, y, parentId } (in canvas pixel coordinates) for the active frame (or copied when duplicating/adding frames), rendered as crisp lines + small joint circles on an overlay canvas that never gets exported.
-
-Drag joints to pose, then draw: Let the user toggle "Show skeleton" / "Edit pose", drag joint points around, and switch back to Pencil/Line/etc. to draw around the guide.
-
-Optional "Copy pose from previous frame": Huge time-saver for walk/idle/attack cycles so you just nudge a couple of joints per frame.
 
 # ============
