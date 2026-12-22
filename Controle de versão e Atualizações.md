@@ -2,19 +2,46 @@
 
 ## ======================
 
-### Para fazer
+### PRÓXIMO
+* 0.8.4 - Trocar o nome da camada que é criada ao ter imagem importada.
 
-* 0.6. Aprimorar esqueleto guia
-* 0.6. Ao abrir nova imagem / sprite sheet, adicionar uma box perguntando se quer adicionar em nova camada ou na atual (é o padrão). Hoje estamos adicionando todos na mesma camada dos frames.
-* 0.6. - A different time for each frame in animations.
+### Para fazer
+* 0.x. - A different time for each frame in animations.
+
 
 ### Ideias
-* 0.7.0 - Touch and phone: one finger draws, two fingers move and zoom. The buttons also move around to fit a small screen.
+* 0.x.0 - Touch and phone: one finger draws, two fingers move and zoom. The buttons also move around to fit a small screen.
 
 ### Bugs
 
-
 ### Feito
+* 0.8.3 - Grade não está sendo salva nas configurações. Coloco 32x32 e ao iniciar novo projeto vem 1x1
+* 0.8.2 - Adicionar um menu para dar resize em imagens que já estão na área de desenho com nearest neighbor.
+* 0.8.1 - Corrigido "rastro" que aparecia ao apagar com botão direito usando o lápis.
+* 0.8.0 - Adicionado um menu para adicionar paletas ao app. 
+    1. Hover: Visualiza as cores da paleta
+    2. Clique e Shift: Click adiciona a paleta as cores já existente e Shift+Clique substitui as cores atuais.
+    3. Algumas paletas padrão.
+    4. Salva a paleta que estamos usando.
+    5. Permite renomear paletas inseridas. Paletas padrão não podem ser removidas e nem renomeadas.
+* 0.7.12 - Adicionar atalho para escurer/clarear cor "Sugiro Alt+- para escurecer e Alt++ para clarear", o que acha?
+* 0.7.11 - Ao abrir nova imagem / sprite sheet, adicionar uma box perguntando se quer adicionar em nova camada ou na atual (é o padrão). Hoje estamos adicionando todos na mesma camada dos frames.
+* 0.7.10 - Setor de cores refeito.
+* 0.7.9 - Refeito o Color picker
+* 0.7.8 - Agora podemos abrir imagens 1024x1024 mas com restrições
+    1. Frames: Acima de 512x512 só temos um frame. Novo frame, duplicar, importar imagem, sprite sheet e outros estão todos bloqueado por questão de memória.
+    2. Aumento do canvas: Se o projeto tiver mais de um frame, não é permitido redimensionar para mais.
+    3. Layers: Limite de 8.
+    4. Undo: Mantém 5 (o normal é 50)
+    5. Auto-save: Não existe para proteger uso de memória do navegador.
+* 0.7.7 - Agora o botão de centralizar/virar/girar 90º funcionam assim: Ctrl: todas as camadas · Shift: todos os quadros · Clique normal centraliza a camada ativa.
+* 0.7.6 - Permitir selecionar layers para centralizar e transformar arte como um só desenho. (Temporariamente juntar o desenho para ser um só antes das modificações).
+* 0.7.5 - Adicionar um lápis na layer para trocar o nome direto nela, sem popup que aparece hoje.
+* 0.7.4 - Remover a área do tip-card
+* 0.7.3 - Adiconar uma barra de rolagem na div das layers para não criar aquela barra grande que desloca o setor Ajustes.
+* 0.7.2 - Adicionar uma forma de retirar da seleção, por exemplo botão esquerdo seleciona e botão direto remove da seleção. Adicionar essa função na parte de atalhos.
+* 0.7.1 - Ferramenta Seleção agora tem Lasso.
+* 0.7.0 - Sistema de RIG completo para ajudar na animação. Menu só fecha ao clicar no botão do esquele ou no X. Para funcionar é preciso conectar uma camada ao ponto do esqueleto.
 * 0.6.31 - Atualizado lista de atalhos que existem mas não estavam listados e criados novos atalhos.
 * 0.6.30 - Quando animação está rolando, se eu clicar em um frame, a imagem daquele frame aparece na animação, ele não pode aparecer.
 * 0.6.29 - Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas

@@ -16,15 +16,13 @@
   let navigatorView=null,navigatorDrag=null;
   //let paletteValues = ['#a7f36b','#78d64a','#f1cf69','#f38b5f','#ed6785','#c28be9','#7a9cf2','#65d1cf','#f4f0df','#b4bac4','#626875','#30333a','#17191d','#ffffff','#bf6a43','#6b8c53'];
   let paletteValues = ['#000000', ];
-  function renderPalette(){const host=$('#palette');host.innerHTML='';paletteValues.forEach((color,i)=>{const b=document.createElement('button');b.style.background=color;b.dataset.index=i;b.draggable=true;if(i<9){b.dataset.shortcut=String(i+1);b.title=`${color} · tecla ${i+1} para selecionar · arraste para trocar · botão direito para remover`}else b.title=`${color} · arraste para trocar · botão direito para remover`;b.onclick=()=>setPrimaryColor(color);b.oncontextmenu = e => {
-  e.preventDefault();
-  const removedColor = paletteValues[Number(b.dataset.index)];
-  paletteValues.splice(Number(b.dataset.index), 1);
-  if (removedColor) {
-    autoAddedPaletteColors = autoAddedPaletteColors.filter(c => c !== removedColor);
-  }
-  renderPalette();
-  };b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.index);e.dataTransfer.effectAllowed='move'};b.ondragover=e=>{e.preventDefault();b.classList.add('drag-over')};b.ondragleave=()=>b.classList.remove('drag-over');b.ondrop=e=>{e.preventDefault();b.classList.remove('drag-over');const from=Number(e.dataTransfer.getData('text/plain')),to=Number(b.dataset.index);if(!Number.isInteger(from)||from===to||from<0||from>=paletteValues.length||to<0||to>=paletteValues.length)return;[paletteValues[from],paletteValues[to]]=[paletteValues[to],paletteValues[from]];renderPalette()};host.append(b)})}
+  function statusNote(text){bigWarn(text);const m=document.getElementById('statusMain');if(m)m.style.color=''}
+  function markPaletteSelection(){const p=$('#primaryColor').value.toLowerCase(),q=$('#secondaryColor').value.toLowerCase();document.querySelectorAll('#palette button[data-color]').forEach(b=>{b.classList.toggle('is-primary',b.dataset.color===p);b.classList.toggle('is-secondary',b.dataset.color===q)})}
+  function addCurrentColorToPalette(){const color=$('#primaryColor').value.toLowerCase();if(paletteValues.includes(color)||paletteValues.length>=64)return;paletteValues.push(color);renderPalette()}
+  function removePaletteColor(i){const removed=paletteValues[i];paletteValues.splice(i,1);if(removed)autoAddedPaletteColors=autoAddedPaletteColors.filter(c=>c!==removed);renderPalette()}
+  function renderPalette(){const host=$('#palette');host.innerHTML='';paletteValues.forEach((color,i)=>{const b=document.createElement('button');b.type='button';b.style.background=color;b.dataset.index=i;b.dataset.color=color;b.draggable=true;if(i<9)b.dataset.shortcut=String(i+1);b.title=`${color.toUpperCase()}${i<9?` · tecla ${i+1}`:''}\nClique: cor principal · Botão direito: secundária\nShift+clique: remover · Arraste: reordenar`;b.onclick=e=>{if(e.shiftKey)removePaletteColor(Number(b.dataset.index));else setPrimaryColor(color)};b.oncontextmenu=e=>{e.preventDefault();setSecondaryColor(color)};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.index);e.dataTransfer.effectAllowed='move'};b.ondragover=e=>{e.preventDefault();b.classList.add('drag-over')};b.ondragleave=()=>b.classList.remove('drag-over');b.ondrop=e=>{e.preventDefault();b.classList.remove('drag-over');const from=Number(e.dataTransfer.getData('text/plain')),to=Number(b.dataset.index);if(!Number.isInteger(from)||from===to||from<0||from>=paletteValues.length||to<0||to>=paletteValues.length)return;[paletteValues[from],paletteValues[to]]=[paletteValues[to],paletteValues[from]];renderPalette()};host.append(b)});
+    if(paletteValues.length<64){const add=document.createElement('button');add.type='button';add.className='pal-add';add.textContent='+';add.title='Adicionar a cor principal à paleta';add.onclick=addCurrentColorToPalette;host.append(add)}
+    markPaletteSelection()}
   renderPalette();
   const skel = { show: false, edit: false, selected: null, drag: null }; // change to var "var" if const bring any problem
   let layers = [{name:'Camada 1', visible:true, opacity:1,locked:false}];
@@ -32,6 +30,8 @@
   let tool = 'pencil', drawing = false, start = null, last = null, shapeEnd = null, zoom = 8, playback = null, playbackTick = null, playbackDirection = 1, pingPong = false, onion = false, onionDirection = 'previous', strokePath = [], pixelPerfectStroke = false, gridOn = false, tileMode = false, tileMaskOpacity = .3, mirrorMode = 'none';
   let undo = [], redo = [], selection = null, selectionClipboard = null, moveOrigin = null, moveGhost = null, moveGhostBounds = null, moveBaseImage = null, moveStarted = false, panX = 0, panY = 0, panning = false, panPoint = null, spaceDown = false;
   let strokeErase=false;
+  const selectedLayers=new Set(); // camadas escolhidas juntas (Ctrl/Shift + clique) para transformar/centralizar como um só desenho
+  function groupLayers(){return selectedLayers.size>1?[...selectedLayers].filter(i=>i<layers.length&&!layers[i].locked).sort((a,b)=>a-b):null}
   const selectedFrames=new Set(); // extra frames picked with Ctrl/Shift + click (the active one is always included)
   function isPicked(i){return i===activeFrame||selectedFrames.has(frames[i])}
   function playList(){const all=frames.map((_,i)=>i),picked=all.filter(isPicked);return picked.length>1?picked:all}
@@ -60,11 +60,38 @@
   function expandDocumentToFit(width,height){const nextWidth=Math.max(canvas.width,width),nextHeight=Math.max(canvas.height,height);if(nextWidth===canvas.width&&nextHeight===canvas.height)return false;storeActive();frames.forEach(frame=>{frame.layers=frame.layers.map(source=>{const expanded=new ImageData(nextWidth,nextHeight),copyWidth=Math.min(source.width,nextWidth)*4,copyHeight=Math.min(source.height,nextHeight);for(let y=0;y<copyHeight;y++)expanded.data.set(source.data.subarray(y*source.width*4,y*source.width*4+copyWidth),y*nextWidth*4);return expanded})});canvas.width=composite.width=nextWidth;canvas.height=composite.height=nextHeight;$('#widthInput').value=nextWidth;$('#heightInput').value=nextHeight;syncResizeState();ctx.putImageData(activeImage(),0,0);renderComposite();return true}
   function fitImageData(source,width,height){const fitted=new ImageData(width,height),copyWidth=Math.min(source.width,width)*4,copyHeight=Math.min(source.height,height);for(let y=0;y<copyHeight;y++)fitted.data.set(source.data.subarray(y*source.width*4,y*source.width*4+copyWidth),y*width*4);return fitted}
   function captureStructure(){storeActive();return {frames:frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)})),activeFrame,activeLayer,width:canvas.width,height:canvas.height}}
-  function pushStructureUndo(){undo.push({kind:'structure',state:captureStructure()});if(undo.length>50)undo.shift();redo=[]}
-  function pushUndo(){storeActive();undo.push({kind:'image',frameIndex:activeFrame,layerIndex:activeLayer,image:activeImage()});if(undo.length>50)undo.shift();redo=[]}
+  const BIG_LIMIT=512,BIG_MAX_LAYERS=8,BIG_UNDO=5;
+  function isBig(w=canvas.width,h=canvas.height){return w>BIG_LIMIT||h>BIG_LIMIT}
+  let bigMsgTimer=0;
+  function bigWarn(text){const t=document.getElementById('statusMainText'),m=document.getElementById('statusMain');if(!t)return;t.textContent=text||'Você não pode fazer isso em imagens acima de 512×512';m.style.color='#ffb86b';clearTimeout(bigMsgTimer);bigMsgTimer=setTimeout(()=>{t.textContent='Pronto';m.style.color=''},4500)}
+  function trimUndo(){const max=isBig()?BIG_UNDO:50;while(undo.length>max)undo.shift()}
+  function pushStructureUndo(){undo.push({kind:'structure',state:captureStructure()});trimUndo();redo=[]}
+  function pushUndo(){storeActive();undo.push({kind:'image',frameIndex:activeFrame,layerIndex:activeLayer,image:activeImage()});trimUndo();redo=[]}
   function centerLayerImage(image){const width=image.width,height=image.height,data=image.data;let left=width,top=height,right=-1,bottom=-1;for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]){if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y}if(right<left||bottom<top)return null;const offsetX=Math.round((width-(right-left+1))/2)-left,offsetY=Math.round((height-(bottom-top+1))/2)-top;if(offsetX===0&&offsetY===0)return null;const centered=new ImageData(width,height),startX=Math.max(0,-offsetX),endX=Math.min(width,width-offsetX),copyWidth=endX-startX;if(copyWidth<=0)return centered;for(let y=0;y<height;y++){const targetY=y+offsetY;if(targetY<0||targetY>=height)continue;const sourceStart=(y*width+startX)*4,targetStart=(targetY*width+startX+offsetX)*4;centered.data.set(data.subarray(sourceStart,sourceStart+copyWidth*4),targetStart)}return centered;}
-  function alignImageToCenter(scope){const targets=[];if(scope==='allFrames')frames.forEach((frame,frameIndex)=>frame.layers.forEach((_,layerIndex)=>targets.push({frameIndex,layerIndex})));else if(scope==='allLayers')frames[activeFrame].layers.forEach((_,layerIndex)=>targets.push({frameIndex:activeFrame,layerIndex}));else targets.push({frameIndex:activeFrame,layerIndex:activeLayer});const changes=targets.map(target=>({...target,image:centerLayerImage(frames[target.frameIndex].layers[target.layerIndex])})).filter(target=>target.image);if(!changes.length)return;if(scope==='active')pushUndo();else pushStructureUndo();changes.forEach(({frameIndex,layerIndex,image})=>{frames[frameIndex].layers[layerIndex]=image});layers=frames[activeFrame].meta;ctx.putImageData(activeImage(),0,0);renderComposite();renderFrames();}
-  function restoreStructure(state){frames=state.frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)}));canvas.width=composite.width=state.width;canvas.height=composite.height=state.height;activeFrame=Math.max(0,Math.min(state.activeFrame,frames.length-1));layers=frames[activeFrame].meta;activeLayer=Math.max(0,Math.min(state.activeLayer,layers.length-1));ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;selection=null;drawSelection();setZoom(zoom);renderLayers();renderComposite();renderFrames()}
+  function offsetLayerImage(image,ox,oy){const w=image.width,h=image.height,out=new ImageData(w,h);for(let y=0;y<h;y++){const ty=y+oy;if(ty<0||ty>=h)continue;const sx0=Math.max(0,-ox),sx1=Math.min(w,w-ox);if(sx1<=sx0)continue;out.data.set(image.data.subarray((y*w+sx0)*4,(y*w+sx1)*4),(ty*w+sx0+ox)*4)}return out}
+  function layersBounds(images){let l=Infinity,t=Infinity,r=-1,b=-1;images.forEach(img=>{const w=img.width,d=img.data;for(let i=3;i<d.length;i+=4)if(d[i]){const p=(i-3)>>2,x=p%w,y=(p/w)|0;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}});return r<l?null:[l,t,r,b]}
+  // Centraliza o desenho como UMA imagem: o conjunto de camadas se move junto, sem empilhar as peças.
+  function alignImageToCenter(scope){
+    const group=groupLayers(),jobs=[];
+    if(scope==='allFrames')frames.forEach((f,fi)=>jobs.push({fi,ls:f.layers.map((_,i)=>i)}));
+    else if(scope==='allLayers')jobs.push({fi:activeFrame,ls:frames[activeFrame].layers.map((_,i)=>i)});
+    else if(group)jobs.push({fi:activeFrame,ls:group});
+    else jobs.push({fi:activeFrame,ls:[activeLayer]});
+    storeActive();
+    const changes=[];
+    jobs.forEach(({fi,ls})=>{
+      const f=frames[fi],visible=ls.filter(i=>f.meta[i]?.visible!==false||ls.length===1),bounds=layersBounds(visible.map(i=>f.layers[i]));
+      if(!bounds)return;
+      const w=canvas.width,h=canvas.height,ox=Math.round((w-(bounds[2]-bounds[0]+1))/2)-bounds[0],oy=Math.round((h-(bounds[3]-bounds[1]+1))/2)-bounds[1];
+      if(!ox&&!oy)return;
+      ls.forEach(i=>changes.push({fi,i,image:offsetLayerImage(f.layers[i],ox,oy)}));
+    });
+    if(!changes.length)return;
+    if(scope==='active'&&!group)pushUndo();else pushStructureUndo();
+    changes.forEach(({fi,i,image})=>{frames[fi].layers[i]=image});
+    layers=frames[activeFrame].meta;ctx.putImageData(activeImage(),0,0);renderComposite();renderFrames();
+  }
+  function restoreStructure(state){selectedLayers.clear();frames=state.frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)}));canvas.width=composite.width=state.width;canvas.height=composite.height=state.height;activeFrame=Math.max(0,Math.min(state.activeFrame,frames.length-1));layers=frames[activeFrame].meta;activeLayer=Math.max(0,Math.min(state.activeLayer,layers.length-1));ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;selection=null;drawSelection();setZoom(zoom);renderLayers();renderComposite();renderFrames()}
   function restoreHistoryEntry(entry,opposite){if(entry.kind==='structure'){opposite.push({kind:'structure',state:captureStructure()});restoreStructure(entry.state);return}storeActive();const {frameIndex,layerIndex}=entry;opposite.push({kind:'image',frameIndex,layerIndex,image:frames[frameIndex].layers[layerIndex]});activeFrame=frameIndex;layers=frames[activeFrame].meta;activeLayer=Math.min(layerIndex,layers.length-1);frames[frameIndex].layers[layerIndex]=entry.image;ctx.putImageData(activeImage(),0,0);selection=null;drawSelection();renderLayers();renderComposite();renderFrames()}
   function frameCanvas(index){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d'),meta=frames[index].meta;for(let i=frames[index].layers.length-1;i>=0;i--){if(!meta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[index].layers[i],0,0);c.globalAlpha=1;c.drawImage(temp,0,0)}c.globalAlpha=1;return out}
   function renderComposite(frame=activeFrame,includeOnion=true,fullLayerOpacity=false){composite.width=canvas.width;composite.height=canvas.height;overlay.width=canvas.width;overlay.height=canvas.height;comp.clearRect(0,0,canvas.width,canvas.height);over.clearRect(0,0,canvas.width,canvas.height);const onionFrame=activeFrame+(onionDirection==='previous'?-1:1);if(includeOnion&&onion&&frame===activeFrame&&onionFrame>=0&&onionFrame<frames.length){const ghost=frameCanvas(onionFrame),tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.drawImage(ghost,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=onionDirection==='previous'?'#751179':'#08751a';tc.fillRect(0,0,tint.width,tint.height);comp.globalAlpha=.5;comp.drawImage(tint,0,0);comp.globalAlpha=1}const editing=includeOnion&&frame===activeFrame;const frameMeta=frames[frame].meta;for(let i=frames[frame].layers.length-1;i>=0;i--){if(editing&&i<=activeLayer)continue;if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);comp.globalAlpha=fullLayerOpacity?1:frameMeta[i].opacity;comp.drawImage(temp,0,0)}comp.globalAlpha=1;if(editing){for(let i=activeLayer-1;i>=0;i--){if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);over.globalAlpha=frameMeta[i].opacity;over.drawImage(temp,0,0)}over.globalAlpha=1;canvas.style.opacity=frameMeta[activeLayer].opacity;canvas.style.visibility=playback===null&&frameMeta[activeLayer].visible?'visible':'hidden';overlay.style.visibility=playback===null?'visible':'hidden'}else overlay.style.visibility='hidden';drawNavigator();drawTileModePreview();drawSkeleton(frame,includeOnion);}
@@ -72,14 +99,40 @@
   function setOnionDirection(direction) {if (direction !== 'previous' && direction !== 'next') return;onionDirection = direction;updateOnionDirectionButton();renderComposite();}
   function renderFrames(){const host=$('#frames');host.innerHTML='';frames.forEach((f,i)=>{const b=document.createElement('button');b.className='frame'+(i===activeFrame?' active':'');b.innerHTML=`<canvas width="${canvas.width}" height="${canvas.height}"></canvas><span>Quadro ${String(i+1).padStart(2,'0')}</span>`;const fc=b.querySelector('canvas'),fx=fc.getContext('2d');for(let j=f.layers.length-1;j>=0;j--){const meta=f.meta[j];if(!meta?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(f.layers[j],0,0);fx.globalAlpha=meta.opacity;fx.drawImage(temp,0,0)}fx.globalAlpha=1;if(selectedFrames.size&&isPicked(i)){b.style.borderColor='var(--green)';b.style.background='#34422a'}b.title='Ctrl + clique: escolher vários quadros · Shift + clique: intervalo';b.onclick=e=>clickFrame(i,e);host.append(b)});updateDimensions()}
   function selectLayer(i) {if (i < 0 || i >= layers.length) return;storeActive();activeLayer = i;applyActiveLayerOpacity();ctx.putImageData(activeImage(), 0, 0);syncInactiveOpacityUi();renderLayers();renderComposite();}
-  function selectFrame(i){selectedFrames.clear();storeActive();activeFrame=i;layers=frames[i].meta;activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);selection=null;renderLayers();if(playback===null)renderComposite();renderFrames(); const frameEl = $('#frames')?.children[i];frameEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });}
-  function renderLayers() {const host = $('#layers');host.innerHTML = '';layers.forEach((l, i) => {const row = document.createElement('div');row.className = 'layer' + (i === activeLayer ? ' active' : '') + (l.locked ? ' locked' : '');row.innerHTML = `<input class="layer-visible" type="checkbox" ${l.visible ? 'checked' : ''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear"></span><button class="layer-lock" title="${l.locked ? 'Desbloquear' : 'Bloquear'} camada" aria-label="${l.locked ? 'Desbloquear' : 'Bloquear'} camada">${l.locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;
+  function selectFrame(i){selectedFrames.clear();selectedLayers.clear();storeActive();activeFrame=i;layers=frames[i].meta;activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);selection=null;renderLayers();if(playback===null)renderComposite();renderFrames(); const frameEl = $('#frames')?.children[i];frameEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });}
+  function renderLayers() {const host = $('#layers');host.innerHTML = '';layers.forEach((l, i) => {const row = document.createElement('div');row.className = 'layer' + (i === activeLayer ? ' active' : '') + (l.locked ? ' locked' : '') + (selectedLayers.size > 1 && selectedLayers.has(i) ? ' picked' : '');row.innerHTML = `<input class="layer-visible" type="checkbox" ${l.visible ? 'checked' : ''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear"></span><button class="layer-lock" title="${l.locked ? 'Desbloquear' : 'Bloquear'} camada" aria-label="${l.locked ? 'Desbloquear' : 'Bloquear'} camada">${l.locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;
     row.querySelector('.layer-name').textContent = l.name;
     row.querySelector('.layer-visible').onchange = e => {l.visible = e.target.checked;renderComposite();renderFrames();};
     row.querySelector('.layer-lock').onclick = e => {e.stopPropagation();l.locked = !l.locked;renderLayers();};
-    row.querySelector('.layer-name').ondblclick = e => {e.stopPropagation();const name = prompt('Nome da camada:', l.name);if (name?.trim()) {l.name = name.trim();renderLayers();}};
-    row.querySelector('.layer-delete').onclick = e => {e.stopPropagation();if (layers.length === 1) return;pushStructureUndo();layers.splice(i, 1);frames[activeFrame].layers.splice(i, 1);activeLayer = Math.min(activeLayer, layers.length - 1);      applyActiveLayerOpacity();ctx.putImageData(activeImage(), 0, 0);      renderLayers();renderComposite();renderFrames();};
-    row.onclick = e => {if (e.target.closest('button,input')) return;selectLayer(i);};host.append(row);});$('#layerCount').textContent = layers.length;syncInactiveOpacityUi();}
+    row.querySelector('.layer-name').ondblclick = e => { // renomear direto na camada (duplo clique)
+      e.stopPropagation();
+      const nameEl = e.currentTarget, input = document.createElement('input');
+      input.className = 'layer-name-input'; input.value = l.name; input.maxLength = 40;
+      nameEl.replaceWith(input); input.focus(); input.select();
+      let done = false;
+      const finish = ok => { if (done) return; done = true; if (ok && input.value.trim()) l.name = input.value.trim(); renderLayers(); };
+      input.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') finish(true); else if (ev.key === 'Escape') finish(false); };
+      input.onblur = () => finish(true);
+      input.ondblclick = ev => ev.stopPropagation();
+    };
+    row.querySelector('.layer-delete').onclick = e => {e.stopPropagation();if (layers.length === 1) return;pushStructureUndo();selectedLayers.clear();layers.splice(i, 1);frames[activeFrame].layers.splice(i, 1);activeLayer = Math.min(activeLayer, layers.length - 1);      applyActiveLayerOpacity();ctx.putImageData(activeImage(), 0, 0);      renderLayers();renderComposite();renderFrames();};
+    row.onclick = e => {
+      if (e.target.closest('button,input')) return;
+      if (e.ctrlKey || e.metaKey) { // liga/desliga esta camada no grupo
+        if (!selectedLayers.size) selectedLayers.add(activeLayer);
+        if (selectedLayers.has(i)) selectedLayers.delete(i); else selectedLayers.add(i);
+        if (selectedLayers.has(i)) selectLayer(i); else { const first = [...selectedLayers][0]; if (first !== undefined) selectLayer(first); else renderLayers(); }
+        return;
+      }
+      if (e.shiftKey) { // intervalo da camada ativa até esta
+        const lo = Math.min(activeLayer, i), hi = Math.max(activeLayer, i);
+        selectedLayers.clear(); for (let k = lo; k <= hi; k++) selectedLayers.add(k);
+        selectLayer(i);
+        return;
+      }
+      if (i === activeLayer && !selectedLayers.size) return; // já ativa: não refaz a lista (permite o duplo clique de renomear)
+      selectedLayers.clear(); selectLayer(i);
+    };host.append(row);});host.querySelector('.layer.active')?.scrollIntoView({block:'nearest'});$('#layerCount').textContent = layers.length;syncInactiveOpacityUi();}
   function updateDimensions(){document.querySelector('.file-name .muted').textContent=`· ${canvas.width} × ${canvas.height} px`;document.querySelector('.statusbar span:last-child').textContent=`${canvas.width} × ${canvas.height} px`;shapePreview.width=gridOverlay.width=cursorPreview.width=canvas.width;shapePreview.height=gridOverlay.height=cursorPreview.height=canvas.height;drawGrid();updateColorSwatches();syncFpsDisplay();syncResizeState()}
   function currentFps(){return Math.max(1,Math.min(60,+$('#fps').value||8))}
   function syncFpsDisplay(){$('#fpsValue').textContent=currentFps()}

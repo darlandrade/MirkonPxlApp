@@ -187,7 +187,7 @@
   let draftWritten = false, draftWarned = false, lastDraftRaw = null;
   function removeDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} draftWritten = false; lastDraftRaw = null; }
   function autoSaveDraft() {
-    if (!autoSaveToggle.checked || drawing || panning || moveBaseImage || skel.drag) return;
+    if (!autoSaveToggle.checked || isBig() || drawing || panning || moveBaseImage || skel.drag) return;
     const project = makeProjectData(), raw = JSON.stringify(project);
     if (raw === lastSavedProjectSnapshot) { if (draftWritten) removeDraft(); return; }
     if (raw === lastDraftRaw && draftWritten) return; // nada mudou desde o último rascunho
@@ -212,6 +212,7 @@
     $('#widthInput').value = p.width;
     $('#heightInput').value = p.height;
     $('#fps').value = p.fps || 8;
+    if (typeof rigLoad === 'function') rigLoad(p.rig);
     $('#primaryColor').value = p.primaryColor;
     $('#secondaryColor').value = p.secondaryColor;
     $('#docName').textContent = draft.name;
@@ -266,3 +267,6 @@
     el.addEventListener('input', save);
   });
 })();
+
+/* Painel Propriedades: recolher/abrir (lembra a escolha) */
+(function(){const p=document.querySelector('.panel'),b=document.getElementById('docFold');if(!p||!b)return;const K='mirkonpixl.docFolded';const set=f=>{p.classList.toggle('folded',f);b.setAttribute('aria-expanded',String(!f));try{localStorage.setItem(K,f?'1':'0')}catch(e){}};try{if(localStorage.getItem(K)==='1')set(true)}catch(e){}b.onclick=()=>set(!p.classList.contains('folded'))})();

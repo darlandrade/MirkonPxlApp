@@ -55,6 +55,12 @@
     if (paletteIndex < paletteValues.length) { e.preventDefault(); setPrimaryColor(paletteValues[paletteIndex]); return; }
   }
 
+  if (!command && e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable && ['Minus', 'NumpadSubtract', 'Equal', 'NumpadAdd'].includes(e.code)) {
+    e.preventDefault();
+    adjustColorBrightness('primaryColor', e.code === 'Minus' || e.code === 'NumpadSubtract' ? -0.1 : 0.1);
+    return;
+  }
+
   if (!command && !e.altKey && !e.shiftKey && key === 'x') {
     $('#swapColors').click();
     return;

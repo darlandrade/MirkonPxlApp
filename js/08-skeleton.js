@@ -1,5 +1,29 @@
   function copyPose(pose) { return (pose || []).map(j => ({ ...j })); }
   function pose() { return frames[activeFrame].skeleton || []; }
+  const JOINT_DEFAULT_NAMES = { };
+  function jointLabel(j) { return j.name || JOINT_DEFAULT_NAMES[j.id] || `Ponto ${j.id}`; }
+  // o nome vale para o mesmo ponto em todos os quadros
+  function renameJoint(id, name) {
+    name = (name || '').trim().slice(0, 30);
+    pushStructureUndo();
+    frames.forEach(f => {
+      if (!f.skeleton) return;
+      f.skeleton = f.skeleton.map(j => {
+        if (j.id !== id) return j;
+        const { name: _old, ...rest } = j;
+        return name ? { ...rest, name } : rest;
+      });
+    });
+    refreshSkeleton();
+    if (typeof renderRigPins === 'function') renderRigPins();
+  }
+  function syncSkelName() {
+    const input = $('#skelName');
+    if (!input) return;
+    const j = pose().find(p => p.id === skel.selected);
+    input.disabled = !(skel.edit && j);
+    if (document.activeElement !== input) input.value = j ? jointLabel(j) : '';
+  }
 
   function drawSkeleton(frame, live) {
     if (!skel) return;
@@ -18,6 +42,14 @@
       if (parent) line(parent, j, '#00c8ff', 2);
     });
     joints.forEach(j => line(j, j, skel.edit && j.id === skel.selected ? '#ffe600' : '#ff2bd6', 9));
+    const sel = skel.edit && joints.find(j => j.id === skel.selected);
+    if (sel) { // mostra o nome do ponto escolhido
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), fs = 12 / zoom;
+      Object.entries({ x: sel.x + 1.2, y: sel.y - .8, 'font-size': fs, fill: '#ffe600', stroke: '#000', 'stroke-width': fs / 4, 'paint-order': 'stroke', 'font-family': 'DM Sans, sans-serif', 'font-weight': 600 })
+        .forEach(([k, v]) => t.setAttribute(k, v));
+      t.textContent = jointLabel(sel);
+      svg.append(t);
+    }
   }
 
   function refreshSkeleton() {
@@ -25,8 +57,11 @@
     $('#skelEdit').classList.toggle('on', skel.edit);
     $('#skeletonMenuBtn').classList.toggle('editing', skel.edit);
     syncSkeletonStatus();
+    syncSkelName();
     if (skel.edit) clearCursorPreview();
     drawSkeleton(activeFrame, playback === null);
+    if (typeof rigLive === 'function') rigLive();
+    if (typeof renderRigPins === 'function') renderRigPins();
   }
   function changePose(joints) {
     pushStructureUndo();
@@ -138,6 +173,21 @@
     refreshSkeleton();
   }, true);
 
+  // clique duplo num ponto: renomear
+  canvas.addEventListener('dblclick', e => {
+    if (!skel.edit || playback !== null) return;
+    const p = point(e), reach = Math.max(.5, 8 / zoom);
+    const hit = [...pose()].reverse().find(j => Math.hypot(j.x - p.x, j.y - p.y) <= reach);
+    if (!hit) return;
+    const name = prompt('Nome do ponto:', jointLabel(hit));
+    if (name !== null) renameJoint(hit.id, name);
+  });
+  $('#skelName')?.addEventListener('change', e => {
+    const j = pose().find(p => p.id === skel.selected);
+    if (j) renameJoint(j.id, e.target.value);
+  });
+  $('#skelName')?.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+
   canvas.addEventListener('pointermove', e => {
     if (!skel.edit || panning) return;
     e.stopImmediatePropagation();
@@ -164,12 +214,23 @@
   const skeletonMenuBtn = document.getElementById('skeletonMenuBtn');
   const skeletonMenu = document.querySelector('.skeleton-menu');
 
+  // O menu fica aberto no canto superior esquerdo da área de trabalho; fecha só no X (ou clicando de novo no botão).
   function positionSkeletonMenu() {
-    if (!skeletonMenuBtn || !skeletonMenu) return;
-    const rect = skeletonMenuBtn.getBoundingClientRect();
-    skeletonMenu.style.left = `${Math.round(rect.right + 8)}px`;
-    skeletonMenu.style.top = `${Math.round(rect.top)}px`;
+    if (!skeletonMenu) return;
+    const work = document.querySelector('.workspace').getBoundingClientRect(), left = document.querySelector('.leftbar').getBoundingClientRect();
+    const top = Math.round(work.top + 8);
+    skeletonMenu.style.left = `${Math.round(left.right + 8)}px`;
+    skeletonMenu.style.top = `${top}px`;
+    skeletonMenu.style.maxHeight = `${innerHeight - top - 8}px`;
   }
-
-  skeletonControl?.addEventListener('mouseenter', positionSkeletonMenu);
-  skeletonControl?.addEventListener('focusin', positionSkeletonMenu);
+  function setSkeletonMenu(open) {
+    skeletonControl.classList.toggle('open', open);
+    skeletonMenuBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      positionSkeletonMenu();
+      if (typeof renderRigPins === 'function') renderRigPins();
+    }
+  }
+  skeletonMenuBtn?.addEventListener('click', () => setSkeletonMenu(!skeletonControl.classList.contains('open')));
+  $('#skeletonMenuClose')?.addEventListener('click', () => setSkeletonMenu(false));
+  window.addEventListener('resize', () => { if (skeletonControl.classList.contains('open')) positionSkeletonMenu(); });

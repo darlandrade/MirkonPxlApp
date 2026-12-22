@@ -20,6 +20,11 @@ const shortcutGroups = [
       { keys: ['['], label: 'Diminuir tamanho do pincel' },
       { keys: [']'], label: 'Aumentar tamanho do pincel' },
       { keys: ['Botão direito'], label: 'Apagar enquanto desenha' },
+      { keys: ['Alt', '-'], label: 'Escurecer a cor principal' },
+      { keys: ['Alt', '+'], label: 'Clarear a cor principal' },
+      { keys: ['Clique na cor'], label: 'Paleta / Recentes: definir cor principal' },
+      { keys: ['Botão direito na cor'], label: 'Paleta / Recentes: definir cor secundária' },
+      { keys: ['Shift', 'Clique na cor'], label: 'Paleta: remover cor' },
       { keys: ['Shift', 'H'], label: 'Virar horizontalmente' },
       { keys: ['Shift', 'V'], label: 'Virar verticalmente' },
     ],
@@ -55,6 +60,11 @@ const shortcutGroups = [
       { keys: ['Ctrl', 'X'], label: 'Recortar seleção' },
       { keys: ['Ctrl', 'V'], label: 'Colar seleção' },
       { keys: ['Ctrl', 'A'], label: 'Selecionar tudo' },
+      { keys: ['Botão direito'], label: 'Seleção / Laço / Varinha: remover da seleção' },
+      { keys: ['Shift', 'Arrastar'], label: 'Laço / Varinha: somar à seleção' },
+      { keys: ['Ctrl', 'Clique na camada'], label: 'Escolher várias camadas (um só desenho)' },
+      { keys: ['Shift', 'Clique na camada'], label: 'Escolher intervalo de camadas' },
+      { keys: ['Duplo clique', 'na camada'], label: 'Renomear camada' },
       { keys: ['Ctrl', 'S'], label: 'Salvar projeto' },
       { keys: ['Delete'], label: 'Apagar área selecionada' },
       { keys: ['Esc'], label: 'Cancelar seleção / quadros escolhidos / Conta-gotas de Trocar cor' },
@@ -112,7 +122,7 @@ function syncResizeState() {
   const heightInput = document.querySelector('#heightInput');
   const width = Number(widthInput.value);
   const height = Number(heightInput.value);
-  const valid = Number.isInteger(width) && Number.isInteger(height) && width >= 1 && height >= 1 && width <= 512 && height <= 512;
+  const valid = Number.isInteger(width) && Number.isInteger(height) && width >= 1 && height >= 1 && width <= 1024 && height <= 1024;
   document.querySelector('#resizeBtn').disabled = !valid || (width === canvas.width && height === canvas.height);
 }
 
