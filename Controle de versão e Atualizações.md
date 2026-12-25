@@ -2,19 +2,40 @@
 
 ## ======================
 
+##### ARQUIVOS MODIFICADOS
+12
+1
+7
+4
+style
+index
+9
 ### PRÓXIMO
-* 0.8.4 - Trocar o nome da camada que é criada ao ter imagem importada.
-
-### Para fazer
-* 0.x. - A different time for each frame in animations.
-
 
 ### Ideias
+* 0.x. - A different time for each frame in animations.
 * 0.x.0 - Touch and phone: one finger draws, two fingers move and zoom. The buttons also move around to fit a small screen.
+
+
 
 ### Bugs
 
+
+
+
 ### Feito
+* 0.9.4 Question, how is the shading color chosen? Sometimes I feel like the shade color wont match the image. It seems to me a mask with a purpleish color is being applied.
+* 0.9.3 Lightbuld only update the preview when applied, why? Cant it be live/when is on?
+* 0.9.2 Pencil has a "phanton" to show where the drawing is going to be and follow mouse cursor. Circle, Rectangle and line dont have that. Add it.
+* 0.9.1 For Circle, Rectangle and Line, when pincel is set to more than one pixel, the preview when mouse button is pressed and moving, show the one pixel drawing. It draws the 2/3/4... pixels when mouse is released.
+* 0.9.0 - Beta: Adicionado uma lâmpada para adicionar sombra e luz automático.
+* 0.8.6 - Adicionado dois botões para limpar todo o desenho.
+    1. Um botão está juntos outrs botões de camadas e apaga todas as layers da camada
+    1.1 Se mais de um frame for selecionado, apaga todos.
+    2. Um botão está no setor ajustes e limpa a Camada ativa. 
+    3. Atalho: Delete remove o desenho da Camada. Shift+Delete remove tudo do frame (sem apagar o frame)
+* 0.8.5 - Trocar o nome da camada que é criada ao ter imagem importada.
+* 0.8.4 - The onion skin is appearing inside the preview box, that shouldnt happen
 * 0.8.3 - Grade não está sendo salva nas configurações. Coloco 32x32 e ao iniciar novo projeto vem 1x1
 * 0.8.2 - Adicionar um menu para dar resize em imagens que já estão na área de desenho com nearest neighbor.
 * 0.8.1 - Corrigido "rastro" que aparecia ao apagar com botão direito usando o lápis.
@@ -113,8 +134,6 @@
 ## ======================
 
 ### Para pensar
-
-adjustColorBrightness - Talvez melhorar convertendo para HSL ajustando lumnosidade (l), ou manter um clean float/rounded step, evita mudanças mínimas de saturação em cores próximas de neutra.
 
 Clear / Fill / Crop Canvas Actions
 

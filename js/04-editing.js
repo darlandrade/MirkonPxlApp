@@ -322,3 +322,28 @@
   }
 
   $('#crispPixelBtn')?.addEventListener('click', () => applyCrispPixelCleanup());
+
+/* ===== Limpar camada / Limpar quadro ===== */
+function clearActiveLayer(){
+  if(layers[activeLayer].locked){bigWarn('A camada está bloqueada');return}
+  pushUndo();ctx.clearRect(0,0,canvas.width,canvas.height);storeActive();
+  renderLayers();renderComposite();renderFrames();statusNote('Camada limpa');
+}
+function clearActiveFrame(){
+  storeActive();
+  const targets=selectedFrames.size>1?[...selectedFrames,activeFrame].filter((v,i,a)=>a.indexOf(v)===i):[activeFrame];
+  const jobs=[];targets.forEach(fi=>frames[fi]?.layers.forEach((_,li)=>{if(!frames[fi].meta[li]?.locked)jobs.push([fi,li])}));
+  if(!jobs.length){bigWarn('Todas as camadas estão bloqueadas');return}
+  pushStructureUndo();
+  jobs.forEach(([fi,li])=>{frames[fi].layers[li]=new ImageData(canvas.width,canvas.height)});
+  ctx.putImageData(activeImage(),0,0);
+  renderLayers();renderComposite();renderFrames();statusNote(targets.length>1?'Quadros limpos':'Quadro limpo');
+}
+$('#clearLayerBtn').onclick=clearActiveLayer;
+$('#clearFrameBtn').onclick=clearActiveFrame;
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Delete'||selection||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=document.activeElement;if(t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable))return;
+  if(document.querySelector('dialog[open]')||playback!==null)return;
+  e.preventDefault();if(e.shiftKey)clearActiveFrame();else clearActiveLayer();
+});

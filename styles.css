@@ -749,3 +749,20 @@
 .pal-lib-tip[hidden]{display:none}
 .pal-lib-tip small{grid-column:1/-1;margin-bottom:3px;font-size:10px;color:#c9ccd3}
 .pal-lib-tip i{display:block;aspect-ratio:1;border-radius:2px;border:1px solid #ffffff1f}
+
+/* Sombreamento automático */
+#shadeBtn.active{color:var(--green);border-color:var(--green)}
+.shade-panel{position:fixed;left:236px;top:96px;z-index:150;width:240px;padding:10px 12px 12px;background:#202228;border:1px solid #41444c;border-radius:10px;box-shadow:0 16px 40px #000a;display:flex;flex-direction:column;gap:9px}
+.shade-panel[hidden]{display:none}
+.shade-panel header{display:flex;justify-content:space-between;align-items:center}
+.shade-panel header strong{font-size:12px;color:#e8eaee}
+.shade-panel header button{width:22px;height:22px;padding:0;border:0;border-radius:4px;background:none;color:#9da1ac;font-size:16px}
+.shade-panel header button:hover{color:#fff;background:#30333a}
+.shade-help{margin:0;font-size:11px;color:#9da1ac;line-height:1.4}
+.shade-panel label{display:flex;flex-direction:column;gap:4px;font:9px 'DM Mono',monospace;letter-spacing:.5px;color:#858995;text-transform:uppercase}
+.shade-panel select{height:26px;border:1px solid #454851;border-radius:4px;background:#17191d;color:#fff;font-size:11px;text-transform:none}
+.shade-panel input[type=range]{width:100%}
+.shade-info{margin:0;min-height:12px;font-size:10px;color:#ffb86b}
+.shade-actions{display:flex;justify-content:flex-end;gap:6px}
+.shade-actions button{height:26px;min-width:68px;padding:0 10px;border-radius:5px;border:1px solid var(--line);background:#2a2c33;color:#d4d7de;font-size:11px;cursor:pointer}
+.shade-actions #shadeApply{background:var(--green);border-color:var(--green);color:#1b2415;font-weight:700}

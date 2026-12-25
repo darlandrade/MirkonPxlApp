@@ -372,6 +372,11 @@
 							<circle cx="12" cy="12" r="2"/>
 						</svg>
 						</button>
+						<button id="shadeBtn" title="Sombreamento automático (lâmpada)" aria-label="Sombreamento automático">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+						</svg>
+						</button>
 						<button id="resetView" title="Centralizar tela" aria-label="Centralizar tela">
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>
@@ -515,6 +520,11 @@
 							<svg viewBox="0 0 24 24" aria-hidden="true">
 								<rect x="8" y="8" width="12" height="12" rx="2" />
 								<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+							</svg>
+						</button>
+						<button id="clearFrameBtn" title="Limpar quadro: apaga o desenho de todas as camadas (Shift+Delete)" aria-label="Limpar quadro">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="m7 21-4-4a2 2 0 0 1 0-3l10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9M9 21h12M6 11l7 7" />
 							</svg>
 						</button>
 						<button id="deleteFrame" title="Excluir quadro" aria-label="Excluir quadro">
@@ -675,6 +685,11 @@
 					<circle cx="12" cy="12" r="8"/>
 					<path d="M12 4a8 8 0 0 1 0 16"/>
 					</svg><span>Trocar cor</span>
+				</button>
+				<button type="button" id="clearLayerBtn" class="color-shift-trigger" title="Apagar todo o desenho da camada ativa (Delete)">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="m7 21-4-4a2 2 0 0 1 0-3l10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9M9 21h12M6 11l7 7"/>
+					</svg><span>Limpar camada</span>
 				</button>
 
 				<section class="color-shift-panel" id="colorShiftPanel" hidden>
@@ -933,6 +948,18 @@
 			</div>
 		</form>
 	</dialog>
+	<div class="shade-panel" id="shadePanel" hidden>
+		<header><strong>Sombreamento automático</strong><button type="button" id="shadeClose" aria-label="Fechar">×</button></header>
+		<p class="shade-help">Arraste a lâmpada 💡 na arte. A luz vem de lá.</p>
+		<label>Tons
+			<select id="shadeTones"><option value="2">2 · sombra</option><option value="3" selected>3 · sombra e luz</option><option value="4">4 · sombra forte, sombra e luz</option></select>
+		</label>
+		<label>Intensidade <input type="range" id="shadeStrength" min="10" max="90" value="45"></label>
+		<label>Tamanho da sombra <input type="range" id="shadeSize" min="0" max="100" value="50"></label>
+		<label>Altura da luz <input type="range" id="shadeHeight" min="10" max="150" value="60"></label>
+		<p class="shade-info" id="shadeInfo"></p>
+		<div class="shade-actions"><button type="button" id="shadeCancel">Cancelar</button><button type="button" id="shadeApply">Aplicar</button></div>
+	</div>
 	<script src="js/00-fflate.js"></script>
 	<script src="js/01-state.js"></script>
 	<script src="js/02-drawing.js"></script>
@@ -946,6 +973,7 @@
 	<script src="js/09b-rig.js"></script>
 	<script src="js/10-start.js"></script>
 	<script src="js/11-extras.js"></script>
+	<script src="js/12-shade.js"></script>
 </body>
 
 </html>
